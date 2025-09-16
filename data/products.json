@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "name": "Palo de helado",
+    "price": 120.0,
+    "stock": 10
+  },
+  {
+    "id": 2,
+    "name": "Cono clásico",
+    "price": 250.0,
+    "stock": 8
+  },
+  {
+    "id": 3,
+    "name": "Sundae pequeño",
+    "price": 480,
+    "stock": 5
+  },
+  {
+    "id": 4,
+    "name": "Topping caramelo",
+    "price": 60.0,
+    "stock": 20
+  }
+]

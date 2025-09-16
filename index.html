@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Simulador — Carrito de Compras</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/app.js" defer ></script>
+</head>
+<body>
+  <header>
+    <h1>Simulador: Carrito de Compras</h1>
+    <div id="summary">
+      <span id="productsCount">Productos: 0</span>
+      <button id="viewCartBtn">Ver carrito (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="productListSection">
+      <h2>Listado de productos</h2>
+      <div id="controls">
+        <input id="searchInput" placeholder="Buscar producto..." />
+        <button id="addProductToggle">Añadir producto</button>
+      </div>
+      <div id="productList" class="grid"></div>
+    </section>
+
+    <aside id="cartPanel" class="hidden">
+      <h2>Carrito</h2>
+      <div id="cartItems"></div>
+      <div id="cartTotals">
+        <p>Total items: <span id="totalItems">0</span></p>
+        <p>Total precio: $<span id="totalPrice">0.00</span></p>
+        <button id="clearCart">Vaciar carrito</button>
+        <button id="checkout">Simular pago</button>
+      </div>
+    </aside>
+
+    <section id="addProductSection" class="hidden">
+      <h2>Añadir producto (usuario)</h2>
+      <form id="addProductForm">
+        <label>Nombre <input name="name" required /></label>
+        <label>Precio <input name="price" type="number" step="0.01" required /></label>
+        <label>Stock <input name="stock" type="number" required /></label>
+        <button type="submit">Agregar</button>
+      </form>
+    </section>
+
+    <section id="logSection">
+      <h2>Salida de la simulación</h2>
+      <div id="output"></div>
+    </section>
+  </main>
+
+  
+</body>
+</html>
