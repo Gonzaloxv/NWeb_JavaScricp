@@ -1,0 +1,272 @@
+:root {
+  --card-radius: 12px;
+  --overlay: rgba(0, 0, 0, 0.45);
+}
+
+body {
+  background: #f7f7fb;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+.region-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--card-radius);
+  cursor: pointer;
+  min-height: 160px;
+}
+
+.region-card img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  transition: transform .35s ease;
+}
+
+.region-card .overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.0) 0%, rgba(0, 0, 0, 0.45) 100%);
+  transition: .2s ease;
+}
+
+.region-card .meta {
+  text-align: center;
+  z-index: 2;
+}
+
+.region-card:hover img {
+  transform: scale(1.06);
+  filter: brightness(0.9);
+}
+
+.region-card.locked .overlay {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+.region-banner {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  height: 260px;
+}
+
+.region-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.region-banner .banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.45));
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.region-section {
+  margin-top: 3rem;
+  margin-bottom: 3rem;
+}
+
+.pokemon-grid .poke-card {
+  border-radius: 10px;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.pokemon-grid .poke-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.poke-card { position: relative; }
+
+.fav-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255,255,255,0.9);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+}
+.fav-btn.active {
+  background: #ffe6e6;
+  color: #e63946;
+}
+
+.search-results {
+  position: absolute;
+  right: 16rem;
+  top: 54px;
+  width: 320px;
+  max-height: 320px;
+  overflow: auto;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  display: none;
+  z-index: 2000;
+}
+
+.search-results .item {
+  padding: .5rem .75rem;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.search-results .item:last-child {
+  border-bottom: none;
+}
+
+.team-btn {
+  margin-left: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 0;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit
+}
+
+.team-sidebar {
+  position: fixed;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  width: 340px;
+  max-width: 92vw;
+  background: #fff;
+  box-shadow: -18px 0 40px rgba(10, 10, 30, 0.08);
+  transform: translateX(110%);
+  transition: transform .28s ease;
+  z-index: 9999;
+  padding: 14px;
+  display: flex;
+  flex-direction: column
+}
+
+.team-sidebar.open {
+  transform: translateX(0)
+}
+
+.team-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px
+}
+
+.close-team {
+  background: transparent;
+  border: 0;
+  font-size: 18px;
+  cursor: pointer
+}
+
+.team-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+  padding-right: 8px
+}
+
+.team-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #eee;
+  background: linear-gradient(180deg, #fff, #fbfdff)
+}
+
+/* Add-team button style */
+.add-team-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 0;
+  background: rgba(13,110,253,0.08);
+  color: #0d6efd;
+  cursor: pointer;
+  font-weight: 600;
+}
+.add-team-btn.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.team-item .remove-btn {
+  margin-left: auto;
+  background: transparent;
+  border: 0;
+  color: #c0392b;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* Add / remove animations */
+.pulse {
+  animation: pulse .6s ease;
+}
+@keyframes pulse {
+  0% { transform: scale(0.96); box-shadow: none; }
+  50% { transform: scale(1.06); box-shadow: 0 12px 30px rgba(0,0,0,0.12); }
+  100% { transform: scale(1); }
+}
+
+.fade-remove {
+  animation: fadeOut .28s forwards;
+}
+@keyframes fadeOut {
+  to { opacity: 0; transform: translateX(18px) scale(0.98); height: 0; margin: 0; padding: 0; }
+}
+
+.team-item { transition: transform .18s ease, box-shadow .18s ease; }
+
+.team-item img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain
+}
+
+.team-footer {
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px
+}
+
+.team-action {
+  padding: 10px;
+  border-radius: 8px;
+  border: 0;
+  cursor: pointer
+}
+
+.hint {
+  font-size: 12px;
+  color: #666;
+  margin-top: 6px
+}

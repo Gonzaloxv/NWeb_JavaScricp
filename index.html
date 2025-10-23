@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pokédex</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="./js/main.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+
+
+  <script>
+    // Delegating TeamBuilder initializer - uses the implementation exposed by js/main.js (window.__TeamBuilder)
+    (function () {
+      function q(id) { return document.getElementById(id); }
+
+      function attachAddButtons() {
+        const cards = document.querySelectorAll('.card');
+        cards.forEach(card => {
+          if (card.querySelector('.add-team-btn')) return;
+          const add = document.createElement('button');
+          add.className = 'add-team-btn';
+          add.textContent = '+';
+          add.title = 'Agregar al TeamBuilder';
+          add.style.marginTop = '6px';
+          add.onclick = (e) => {
+            e.stopPropagation();
+            const pid = card.dataset.id || '';
+            const name = card.dataset.name || (card.querySelector('.name') ? card.querySelector('.name').textContent.trim() : '');
+            const imgSrc = card.dataset.img || (card.querySelector('img') ? card.querySelector('img').src : '');
+            const idNum = pid ? parseInt(pid) : null;
+            // set identifying attributes so main.js can sync add button states
+            add.setAttribute('data-poke-id', idNum || '');
+            add.setAttribute('data-poke-name', (name || '').toLowerCase());
+            add.setAttribute('data-poke-img', imgSrc || '');
+            if (window.__TeamBuilder && window.__TeamBuilder.addPokemonToTeam) {
+              window.__TeamBuilder.addPokemonToTeam({ id: idNum, name: name, sprite: imgSrc });
+            } else {
+              alert('TeamBuilder no está listo aún. Intenta de nuevo en unos instantes.');
+            }
+          };
+          card.appendChild(add);
+          // Add favorite button only to Pokémon cards (have class .poke-card or data-name)
+          if ((card.classList && card.classList.contains('poke-card')) || card.dataset.name) {
+            if (!card.querySelector('.fav-btn')) {
+              const fav = document.createElement('button');
+              fav.className = 'fav-btn';
+              fav.title = 'Favorito';
+              fav.innerHTML = '♡';
+              fav.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                const pid = card.dataset.id || '';
+                const name = card.dataset.name || (card.querySelector('.name') ? card.querySelector('.name').textContent.trim() : '');
+                const img = card.dataset.img || (card.querySelector('img') ? card.querySelector('img').src : '');
+                if (window.__Favorites && window.__Favorites.toggleFavorite) {
+                  window.__Favorites.toggleFavorite({ id: pid, name: name, img: img }, fav);
+                }
+              });
+              card.appendChild(fav);
+            }
+          }
+        });
+      }
+
+      function attachUI() {
+        const openBtn = q('openTeamBtn');
+        if (openBtn) openBtn.addEventListener('click', () => { if (window.__TeamBuilder && window.__TeamBuilder.toggleSidebar) window.__TeamBuilder.toggleSidebar(); });
+        const closeBtn = q('closeTeamBtn');
+        if (closeBtn) closeBtn.addEventListener('click', () => { if (window.__TeamBuilder && window.__TeamBuilder.closeSidebar) window.__TeamBuilder.closeSidebar(); });
+        const saveBtn = q('saveTeamBtn');
+        if (saveBtn) saveBtn.addEventListener('click', () => { if (window.__TeamBuilder && window.__TeamBuilder.saveTeam) { window.__TeamBuilder.saveTeam(); alert('Equipo guardado.'); } });
+        const clearBtn = q('clearTeamBtn');
+        if (clearBtn) clearBtn.addEventListener('click', () => { if (!confirm('Vaciar equipo?')) return; if (window.__TeamBuilder && window.__TeamBuilder.clearTeam) window.__TeamBuilder.clearTeam(); });
+        const favBtn = q('btnFavorites');
+        if (favBtn) favBtn.addEventListener('click', () => { if (window.__Favorites && window.__Favorites.toggleSidebar) window.__Favorites.toggleSidebar(); if (window.__Favorites && window.__Favorites.render) window.__Favorites.render(); });
+        const closeFav = q('closeFavoritesBtn');
+        if (closeFav) closeFav.addEventListener('click', () => { if (window.__Favorites && window.__Favorites.toggleSidebar) window.__Favorites.toggleSidebar(); });
+        const clearFav = q('clearFavoritesBtn');
+        if (clearFav) clearFav.addEventListener('click', () => { if (!confirm('Vaciar favoritos?')) return; if (window.__Favorites && window.__Favorites.clear) window.__Favorites.clear(); });
+      }
+
+      function init() {
+        attachAddButtons();
+        attachUI();
+        // Attempt to load team from main.js implementation if available
+        if (window.__TeamBuilder && window.__TeamBuilder.loadTeam) {
+          window.__TeamBuilder.loadTeam();
+        }
+        let tries = 0;
+        const interval = setInterval(() => { attachAddButtons(); tries++; if (tries > 10) clearInterval(interval); }, 600);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else { init(); }
+    })();
+  </script>
+
+  <!-- Favorites Sidebar -->
+  <aside id="favoritesSidebar" class="team-sidebar" aria-hidden="true">
+    <div class="team-header">
+      <h3>Favoritos</h3>
+      <button id="closeFavoritesBtn" class="close-team">✕</button>
+    </div>
+    <div id="favoritesList" class="team-list"></div>
+    <div class="team-footer">
+      <button id="clearFavoritesBtn" class="team-action">Vaciar favoritos</button>
+    </div>
+  </aside>
+
+
+</head>
+
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="#">Pokédex</a>
+      <form class="d-flex flex-grow-1 mx-3" id="globalSearchForm" onsubmit="return false;">
+        <input id="globalSearch" class="form-control me-2" type="search" placeholder="Buscar Pokémon (global)..."
+          aria-label="Buscar">
+        <div id="searchResults" class="search-results"></div>
+      </form>
+      <button id="btnFavorites" class="btn btn-outline-light me-2">Favoritos</button>
+    </div>
+  </nav>
+
+  <button id="openTeamBtn" class="team-btn" title="Abrir TeamBuilder">Team</button>
+  <button id="simulateBattleBtn" class="simulate-btn">Simular Batalla</button>
+  <main class="container my-5">
+    <h1 class="mb-4 text-center">Elige una región (scroll ↓)</h1>
+    <div class="row row-cols-1 row-cols-md-4 g-4" id="regionsGrid">
+    </div>
+    <hr class="my-5">
+    <div id="regionSections"></div>
+  </main>
+
+
+  <div class="modal fade" id="pokeModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 id="pokeTitle" class="modal-title"></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="pokeBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <aside id="teamSidebar" class="team-sidebar" aria-hidden="true">
+    <div class="team-header">
+      <h3>TeamBuilder</h3><button id="closeTeamBtn" class="close-team">✕</button>
+    </div>
+    <div id="teamList" class="team-list"></div>
+    <div class="team-footer">
+      <button id="saveTeamBtn" class="team-action">Guardar equipo</button>
+      <button id="clearTeamBtn" class="team-action">Vaciar equipo</button>
+      <p class="hint">Límite: 6 Pokémon. Se guarda en localStorage.</p>
+    </div>
+  </aside>
+</body>
+
+</html>
